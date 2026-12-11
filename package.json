@@ -1,7 +1,7 @@
 {
   "devDependencies": {
     "vitepress": "^2.0.0-alpha.12",
-	"vitepress-plugin-llms": "^1.8.0"
+	"vitepress-plugin-llms": "^1.15.0"
   },
   "scripts": {
     "docs:dev": "vitepress dev docs",
