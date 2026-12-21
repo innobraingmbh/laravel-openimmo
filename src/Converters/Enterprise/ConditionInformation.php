@@ -6,6 +6,7 @@ namespace Innobrain\OpenImmo\Converters\Enterprise;
 
 use Innobrain\OpenImmo\Dtos\Condition;
 use Innobrain\OpenImmo\Dtos\EnergyPerformanceCertificate;
+use Innobrain\OpenImmo\Dtos\SalesStatus;
 
 use function Innobrain\OpenImmo\Helpers\getConditionInformation;
 
@@ -57,6 +58,20 @@ trait ConditionInformation
         }
 
         return $result;
+    }
+
+    public function convertSalesStatus(): array
+    {
+        $status = strtoupper((string) getConditionInformation($this->openImmo)->getSalesStatus()?->getStatus());
+
+        if ($status === '') {
+            return [];
+        }
+
+        return [
+            'verkauft' => $status === SalesStatus::CONDITION_SOLD ? 1 : 0,
+            'reserviert' => $status === SalesStatus::CONDITION_RESERVED ? 1 : 0,
+        ];
     }
 
     private function mapEnergyCertificateType(EnergyPerformanceCertificate $energyPass): ?string

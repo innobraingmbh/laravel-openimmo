@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 use Innobrain\OpenImmo\Converters\EnterpriseConverter;
 use Innobrain\OpenImmo\Dtos\AttachedGastronomy;
@@ -17,6 +18,7 @@ use function Innobrain\OpenImmo\Helpers\getAreas;
 use function Innobrain\OpenImmo\Helpers\getConditionInformation;
 use function Innobrain\OpenImmo\Helpers\getEquipment;
 use function Innobrain\OpenImmo\Helpers\getPropertyManagement;
+use function Innobrain\OpenImmo\Helpers\getSalesStatus;
 use function Innobrain\OpenImmo\Helpers\Original\getFlaechen;
 
 test('can start convert', function () {
@@ -405,3 +407,22 @@ test('maps available from to verfuegbar ab', function () {
 
     expect($result)->toHaveKey('verfuegbar_ab', '01.09.2026');
 });
+
+test('maps the sales status to verkauft and reserviert', function (?string $status, array $flags) {
+    $openImmo = new OpenImmo;
+
+    if ($status !== null) {
+        getSalesStatus($openImmo)->setStatus($status);
+    }
+
+    $result = FormatConverterService::driver(ConverterDriver::Enterprise)
+        ->convert($openImmo);
+
+    expect(Arr::only($result, ['verkauft', 'reserviert']))->toBe($flags);
+})->with([
+    'sold' => ['VERKAUFT', ['verkauft' => 1, 'reserviert' => 0]],
+    'sold in lower case' => ['verkauft', ['verkauft' => 1, 'reserviert' => 0]],
+    'reserved' => ['RESERVIERT', ['verkauft' => 0, 'reserviert' => 1]],
+    'open' => ['OFFEN', ['verkauft' => 0, 'reserviert' => 0]],
+    'without status' => [null, []],
+]);

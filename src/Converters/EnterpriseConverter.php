@@ -60,6 +60,7 @@ class EnterpriseConverter extends BaseConverter
             ...$this->convertTechnicalManagement(),
         ])
             ->filter()
+            ->merge($this->convertSalesStatus())
             ->toArray();
     }
 
