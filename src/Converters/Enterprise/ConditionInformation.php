@@ -29,10 +29,6 @@ trait ConditionInformation
             $result['zustand'] = strtolower((string) $type);
         }
 
-        $salesStatus = strtoupper((string) $conditionInformation->getSalesStatus()?->getStatus());
-        $result['verkauft'] = $salesStatus === SalesStatus::CONDITION_SOLD ? 1 : 0;
-        $result['reserviert'] = $salesStatus === SalesStatus::CONDITION_RESERVED ? 1 : 0;
-
         $energyPasses = $conditionInformation->getEnergyCertificate();
         /** @var EnergyPerformanceCertificate|null $energyPass */
         $energyPass = data_get($energyPasses, 0);
@@ -62,6 +58,20 @@ trait ConditionInformation
         }
 
         return $result;
+    }
+
+    public function convertSalesStatus(): array
+    {
+        $status = strtoupper((string) getConditionInformation($this->openImmo)->getSalesStatus()?->getStatus());
+
+        if ($status === '') {
+            return [];
+        }
+
+        return [
+            'verkauft' => $status === SalesStatus::CONDITION_SOLD ? 1 : 0,
+            'reserviert' => $status === SalesStatus::CONDITION_RESERVED ? 1 : 0,
+        ];
     }
 
     private function mapEnergyCertificateType(EnergyPerformanceCertificate $energyPass): ?string

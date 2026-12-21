@@ -420,9 +420,9 @@ test('maps the sales status to verkauft and reserviert', function (?string $stat
 
     expect(Arr::only($result, ['verkauft', 'reserviert']))->toBe($flags);
 })->with([
-    'sold' => ['VERKAUFT', ['verkauft' => 1]],
-    'sold in lower case' => ['verkauft', ['verkauft' => 1]],
-    'reserved' => ['RESERVIERT', ['reserviert' => 1]],
-    'open' => ['OFFEN', []],
+    'sold' => ['VERKAUFT', ['verkauft' => 1, 'reserviert' => 0]],
+    'sold in lower case' => ['verkauft', ['verkauft' => 1, 'reserviert' => 0]],
+    'reserved' => ['RESERVIERT', ['verkauft' => 0, 'reserviert' => 1]],
+    'open' => ['OFFEN', ['verkauft' => 0, 'reserviert' => 0]],
     'without status' => [null, []],
 ]);
